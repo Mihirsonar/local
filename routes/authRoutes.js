@@ -1,14 +1,17 @@
 ﻿import { Router } from "express";
-import { register, login, logout, googleLogin, getAddresses, saveAddresses } from "../controllers/authController.js";
+import { register, login, logout, forgotPassword, googleLogin, getAddresses, saveAddresses } from "../controllers/authController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
+import { registerValidation, loginValidation } from "../Validators/index.js";
+import { validate } from "../middleware/Validator.middleware.js";
 
 const router = Router();
 
-router.post("/register", register);
-router.post("/login", login);
+router.post("/register", registerValidation(), validate, register);
+router.post("/login", loginValidation(), validate, login);
+router.post("/forgot-password", forgotPassword);
 router.post("/google", googleLogin);
 
-router.post("/logout", protect, logout);
+router.post("/logout",protect, logout);
 
 // Example protected routes
 router.get("/profile", protect, (req, res) => {
