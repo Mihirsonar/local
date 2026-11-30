@@ -132,7 +132,14 @@ const googleLogin = async (req, res) => {
 
 // LOGOUT (client-side mainly)
 const logout = async (req, res) => {
-  res.status(200).json({ message: "Logout successful" });
+  try {
+    await User.findByIdAndUpdate(req.user._id, {
+      $set: { accessToken: null, refreshToken: null },
+    });
+    res.status(200).json({ message: "Logout successful" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
 // GET CURRENT USER
