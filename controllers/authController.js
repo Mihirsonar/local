@@ -155,31 +155,6 @@ const logout = async (req, res) => {
   }
 };
 
-// PASSWORD RESET REQUEST (delivery is not configured)
-const forgotPassword = async (req, res) => {
-  try {
-    const { email } = req.body;
-
-    if (typeof email !== "string" || !email.trim()) {
-      return res.status(400).json({ message: "Email is required" });
-    }
-
-    const user = await User.findOne({ email: email.trim() });
-    if (user) {
-      const code = randomInt(100000, 1000000).toString();
-      user.passwordResetTokenHash = createHash("sha256").update(code).digest("hex");
-      user.passwordResetExpires = new Date(Date.now() + 10 * 60 * 1000);
-      await user.save();
-    }
-
-    res.status(202).json({
-      message: "Password reset requested. Verification code delivery is not configured.",
-    });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
 // GET CURRENT USER
 const getCurrentUser = async (req, res) => {
   res.status(200).json({
