@@ -1,4 +1,12 @@
 ﻿import User from "../models/User.js";
+import { createHash, randomInt } from "node:crypto";
+
+const createTokenPair = async (user) => {
+  user.accessToken = user.generateAccessToken();
+  user.refreshToken = user.generateRefreshToken();
+  await user.save();
+  return { accessToken: user.accessToken, refreshToken: user.refreshToken };
+};
 
 // REGISTER
 const register = async (req, res) => {
@@ -21,11 +29,13 @@ const register = async (req, res) => {
       password,
     });
 
-    const token = user.generateToken();
+    const { accessToken, refreshToken } = await createTokenPair(user);
 
     res.status(201).json({
       message: "User registered",
-      token,
+      token: accessToken,
+      accessToken,
+      refreshToken,
       user: {
         id: user._id,
         name: user.name,
@@ -65,11 +75,12 @@ const login = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
-    const token = user.generateToken();
+    const { accessToken, refreshToken } = await createTokenPair(user);
 
     res.status(200).json({
       message: "Login successful",
-      token,
+      token: accessToken,
+      refreshToken,
       user: {
         id: user._id,
         name: user.name,
@@ -112,11 +123,13 @@ const googleLogin = async (req, res) => {
       });
     }
 
-    const token = user.generateToken();
+    const { accessToken, refreshToken } = await createTokenPair(user);
 
     res.status(200).json({
       message: "Google login successful",
-      token,
+      token: accessToken,
+      accessToken,
+      refreshToken,
       user: {
         id: user._id,
         name: user.name,
@@ -130,7 +143,7 @@ const googleLogin = async (req, res) => {
   }
 };
 
-// LOGOUT (client-side mainly)
+// LOGOUT
 const logout = async (req, res) => {
   try {
     await User.findByIdAndUpdate(req.user._id, {
@@ -183,5 +196,5 @@ const saveAddresses = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-export { register, login, logout, getCurrentUser, googleLogin, getAddresses, saveAddresses };
+export { register, login, logout, forgotPassword, getCurrentUser, googleLogin, getAddresses, saveAddresses };
 
