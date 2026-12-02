@@ -6,6 +6,7 @@ import productRoutes from "./routes/productRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import emailRoutes from "./routes/emailRoutes.js";
 import bodyParser from "body-parser";
 import cors from "cors";
 
@@ -38,6 +39,7 @@ const startServer = async () => {
     app.use("/api/orders", orderRoutes);
     app.use("/api/notifications", notificationRoutes);
     app.use("/api/admin", adminRoutes);
+    app.use("/api/email", emailRoutes);
 
     // Start the server
     const PORT = process.env.PORT || 5000;

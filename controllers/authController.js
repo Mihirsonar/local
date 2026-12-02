@@ -1,4 +1,5 @@
 ﻿import User from "../models/User.js";
+import sendEmail from "../utils/email.js";
 
 // REGISTER
 const register = async (req, res) => {
@@ -21,10 +22,24 @@ const register = async (req, res) => {
       password,
     });
 
-    const token = user.generateToken();
+    const token = user.generateAccessToken();
+    let welcomeEmailSent = false;
+
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: "Welcome to Kirana Plus",
+        html: "<h1>Welcome to Kirana Plus!</h1><p>Your account has been created successfully.</p>",
+      });
+      welcomeEmailSent = true;
+    } catch (error) {
+      console.error("Welcome email delivery failed:", error.message);
+    }
 
     res.status(201).json({
-      message: "User registered",
+      message: welcomeEmailSent
+        ? "User registered"
+        : "User registered, but the welcome email could not be sent",
       token,
       user: {
         id: user._id,
@@ -65,7 +80,7 @@ const login = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
-    const token = user.generateToken();
+    const token = user.generateAccessToken();
 
     res.status(200).json({
       message: "Login successful",
@@ -112,7 +127,7 @@ const googleLogin = async (req, res) => {
       });
     }
 
-    const token = user.generateToken();
+    const token = user.generateAccessToken();
 
     res.status(200).json({
       message: "Google login successful",
